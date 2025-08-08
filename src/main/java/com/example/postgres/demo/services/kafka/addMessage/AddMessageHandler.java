@@ -1,8 +1,7 @@
 package com.example.postgres.demo.services.kafka.addMessage;
 
-import com.example.postgres.demo.dto.AddMessage;
+import com.example.postgres.demo.dto.MessageQueueRequest;
 import com.example.postgres.demo.entities.Message;
-import com.example.postgres.demo.exceptions.BadRequestException;
 import com.example.postgres.demo.repositories.ChatMemberRepository;
 import com.example.postgres.demo.repositories.ChatRepository;
 import com.example.postgres.demo.repositories.MessageRepository;
@@ -30,17 +29,17 @@ public class AddMessageHandler {
     }
 
     @Transactional
-    public UUID createMessage(AddMessage dto) {
+    public UUID createMessage(MessageQueueRequest dto) {
         
-        var chat = chatRepository.findAllById(List.of(dto.getChat()));
+        var chat = chatRepository.findAllById(List.of(dto.getMessage().getChat()));
 
-        var member = chatMemberRepository.findChatMember(dto.getAuthor(), dto.getChat());
+        var member = chatMemberRepository.findChatMember(dto.getUserId(), dto.getMessage().getChat());
 
         var message = new Message();
         message.setId(UUID.randomUUID());
         message.setAuthor(member.getFirst());
         message.setChat(chat.getFirst());
-        message.setText(dto.getText());
+        message.setText(dto.getMessage().getText());
         message.setCreatedAt(OffsetDateTime.now());
 
         messageRepository.save(message);

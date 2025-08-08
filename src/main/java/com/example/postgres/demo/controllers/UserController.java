@@ -1,6 +1,5 @@
 package com.example.postgres.demo.controllers;
 
-import com.example.postgres.demo.dto.AddUser;
 import com.example.postgres.demo.dto.SetLocationDTO;
 import com.example.postgres.demo.services.UserService;
 
@@ -19,14 +18,10 @@ public class UserController {
         this.userService = userService;
     }
 
-    @PostMapping(value = "add")
-    public ResponseEntity createUser(@RequestBody AddUser dto) throws Exception {
-        return ResponseEntity.ok(userService.createUser(dto));
-    }
-
     @PostMapping(value = "setLocation")
     public ResponseEntity setLocation(@RequestBody SetLocationDTO dto) throws Exception {
-        userService.setLocation(dto);
+        var user = ControllerUtils.getCurrentUser();
+        userService.setLocation(dto, user);
         return ResponseEntity.ok().build();
     }
 }

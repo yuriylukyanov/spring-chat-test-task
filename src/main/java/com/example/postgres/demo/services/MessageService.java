@@ -2,15 +2,13 @@ package com.example.postgres.demo.services;
 
 import java.util.List;
 
-import com.example.postgres.demo.dto.MessageDTO;
+import com.example.postgres.demo.dto.*;
+import com.example.postgres.demo.entities.User;
 import com.example.postgres.demo.mappers.MessageEntityToMessageDTOMapper;
 import com.example.postgres.demo.services.kafka.addMessage.AddMessageKafkaSender;
 
 import org.springframework.stereotype.Service;
 
-import com.example.postgres.demo.dto.AddMessage;
-import com.example.postgres.demo.dto.MessagesEntryCount;
-import com.example.postgres.demo.dto.MessagesGet;
 import com.example.postgres.demo.exceptions.BadRequestException;
 import com.example.postgres.demo.repositories.ChatMemberRepository;
 import com.example.postgres.demo.repositories.ChatRepository;
@@ -34,10 +32,7 @@ public class MessageService {
         this.messageSender = messageSender;
     }
 
-    public void createMessage(AddMessage dto) throws BadRequestException {
-        if (dto.getAuthor() == null)
-            throw new BadRequestException("empty author");
-        
+    public void createMessage(AddMessage dto, User user) throws BadRequestException {
         if (dto.getChat() == null)
             throw new BadRequestException("empty chat");
 
@@ -48,16 +43,23 @@ public class MessageService {
         if (chat.isEmpty())
             throw new BadRequestException("chat not found");
 
-        var member = chatMemberRepository.findChatMember(dto.getAuthor(), dto.getChat());
+        var member = chatMemberRepository.findChatMember(user.getId(), dto.getChat());
         if (member.isEmpty())
             throw new BadRequestException("author not found");
 
-        messageSender.sendMessage(dto);
+        var queueMessage = new MessageQueueRequest(dto, user.getId());
+
+        messageSender.sendMessage(queueMessage);
     }
 
-    public List<MessageDTO> getMessages(MessagesGet dto) throws BadRequestException {
+    public List<MessageDTO> getMessages(MessagesGet dto, User user) throws BadRequestException {
         if (dto.getChat() == null)
             throw new BadRequestException("empty chat");
+
+        var chatMember = chatMemberRepository.findChatMember(user.getId(), dto.getChat());
+
+        if (chatMember.isEmpty())
+            throw new BadRequestException("chat not found");
         
         var messages = messageRepository.getAllByChatId(dto.getChat());
 
@@ -70,9 +72,15 @@ public class MessageService {
         return dtos;
     }
 
-    public int getEntryCount(MessagesEntryCount dto) throws BadRequestException {
+    public int getEntryCount(MessagesEntryCount dto, User user) throws BadRequestException {
         if (dto.getChat() == null)
             throw new BadRequestException("empty chat");
+
+        var chatMember = chatMemberRepository.findChatMember(user.getId(), dto.getChat());
+
+        if (chatMember.isEmpty())
+            throw new BadRequestException("chat not found");
+
         if (dto.getText() == null)
             dto.setText("");
 

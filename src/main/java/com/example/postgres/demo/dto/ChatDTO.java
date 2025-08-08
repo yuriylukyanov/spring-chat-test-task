@@ -1,10 +1,5 @@
 package com.example.postgres.demo.dto;
 
-import com.example.postgres.demo.entities.Chat;
-import com.example.postgres.demo.entities.ChatMember;
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import jakarta.persistence.*;
-
 import java.time.OffsetDateTime;
 import java.util.UUID;
 

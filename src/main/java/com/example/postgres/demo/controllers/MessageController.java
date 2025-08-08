@@ -21,18 +21,21 @@ public class MessageController {
     }
 
     @PostMapping(value = "add")
-    public ResponseEntity createChat(@RequestBody AddMessage dto) throws Exception {
-        messageService.createMessage(dto);
+    public ResponseEntity addMessage(@RequestBody AddMessage dto) throws Exception {
+        var user = ControllerUtils.getCurrentUser();
+        messageService.createMessage(dto, user);
         return ResponseEntity.ok().build();
     }
 
     @PostMapping(value = "get")
-    public ResponseEntity getChat(@RequestBody MessagesGet dto) throws Exception {
-        return ResponseEntity.ok(messageService.getMessages(dto));
+    public ResponseEntity getMessage(@RequestBody MessagesGet dto) throws Exception {
+        var user = ControllerUtils.getCurrentUser();
+        return ResponseEntity.ok(messageService.getMessages(dto, user));
     }
 
     @PostMapping(value = "entry/count")
     public ResponseEntity entryCount(@RequestBody MessagesEntryCount dto) throws Exception {
-        return ResponseEntity.ok(messageService.getEntryCount(dto));
+        var user = ControllerUtils.getCurrentUser();
+        return ResponseEntity.ok(messageService.getEntryCount(dto, user));
     }
 }

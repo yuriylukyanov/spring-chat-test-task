@@ -1,6 +1,6 @@
 package com.example.postgres.demo.configuration;
 
-import com.example.postgres.demo.dto.AddMessage;
+import com.example.postgres.demo.dto.MessageQueueRequest;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.common.serialization.StringDeserializer;
 import org.springframework.beans.factory.annotation.Value;
@@ -26,13 +26,13 @@ public class KafkaConsumer {
     private String groupId;
 
     @Bean
-    public ConsumerFactory<String, AddMessage> addMessageConsumerFactory() {
-        return new DefaultKafkaConsumerFactory<>(consumerProps(), new StringDeserializer(), new JsonDeserializer<AddMessage>(AddMessage.class));
+    public ConsumerFactory<String, MessageQueueRequest> addMessageConsumerFactory() {
+        return new DefaultKafkaConsumerFactory<>(consumerProps(), new StringDeserializer(), new JsonDeserializer<MessageQueueRequest>(MessageQueueRequest.class));
     }
 
     @Bean
-    public ConcurrentKafkaListenerContainerFactory<String, AddMessage> addMessageKafkaListenerContainerFactory() {
-        ConcurrentKafkaListenerContainerFactory<String, AddMessage> factory = new ConcurrentKafkaListenerContainerFactory<>();
+    public ConcurrentKafkaListenerContainerFactory<String, MessageQueueRequest> addMessageKafkaListenerContainerFactory() {
+        ConcurrentKafkaListenerContainerFactory<String, MessageQueueRequest> factory = new ConcurrentKafkaListenerContainerFactory<>();
         factory.setConsumerFactory(addMessageConsumerFactory());
         return factory;
     }

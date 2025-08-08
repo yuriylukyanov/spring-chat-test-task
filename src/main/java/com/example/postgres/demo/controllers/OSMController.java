@@ -16,7 +16,7 @@ public class OSMController {
     }
 
     @GetMapping(value = "search")
-    public ResponseEntity createChat(String query) throws Exception {
+    public ResponseEntity search(String query) throws Exception {
         return ResponseEntity.ok(openStreetMapService.searchCities(query));
     }
 }

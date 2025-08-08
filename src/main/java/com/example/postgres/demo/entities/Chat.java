@@ -8,7 +8,6 @@ import java.util.UUID;
 import jakarta.persistence.*;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import org.springframework.data.annotation.Reference;
 
 @Entity
 @Table(name = "chat")

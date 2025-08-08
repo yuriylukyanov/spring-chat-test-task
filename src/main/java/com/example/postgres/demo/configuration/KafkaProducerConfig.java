@@ -1,6 +1,6 @@
 package com.example.postgres.demo.configuration;
 
-import com.example.postgres.demo.dto.AddMessage;
+import com.example.postgres.demo.dto.MessageQueueRequest;
 import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.common.serialization.StringSerializer;
 import org.springframework.beans.factory.annotation.Value;
@@ -21,7 +21,7 @@ public class KafkaProducerConfig {
     private String bootstrapServers;
 
     @Bean
-    public ProducerFactory<String, AddMessage> addMessageProducerFactory() {
+    public ProducerFactory<String, MessageQueueRequest> addMessageProducerFactory() {
         return new DefaultKafkaProducerFactory<>(configProps(), new StringSerializer(), new JsonSerializer<>());
     }
 
@@ -34,7 +34,7 @@ public class KafkaProducerConfig {
     }
 
     @Bean
-    public KafkaTemplate<String, AddMessage> messageKafkaTemplate() {
+    public KafkaTemplate<String, MessageQueueRequest> messageKafkaTemplate() {
         return new KafkaTemplate<>(addMessageProducerFactory());
     }
 }

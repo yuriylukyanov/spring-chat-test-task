@@ -17,6 +17,9 @@ public class User {
     @Column(name = "username", nullable = false)
     private String username;
 
+    @Column(name = "password")
+    private String password;
+
     @Column(name = "created_at", nullable = false)
     private OffsetDateTime createdAt;
 
@@ -71,4 +74,8 @@ public class User {
     public Float getPlaceLon() { return placeLon; }
 
     public void setPlaceLon(Float placeLon) { this.placeLon = placeLon; }
+
+    public String getPassword() { return password; }
+
+    public void setPassword(String password) { this.password = password; }
 }
