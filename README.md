@@ -1,121 +1,174 @@
 ## spring-chat-test-task
 
-Как запустить:
+API description:
 
-1.  Открыть терминал или консоль в корневой папке проекта.
-2.  В Windows выполнить: ./mvnw.cmd clean install
-3.  Применить миграции flyway
-4.  Запустить ./mvnw.cmd spring-boot:run
-
-в Linux выполнить:
-
+1. auth/signup
 ```plaintext
-./mvnw clean install
-## применить миграции flyway
-./mvnw spring-boot:run
-```
-
-ОСНОВНЫЕ СУЩНОСТИ:
-
-USER - пользователь приложения. Имеет следующие свойства:
-
-1.  id - уникальный идентификатор пользователя (может быть как числом, так и строковым)
-2.  username - уникальное имя пользователя
-3.  created\_at - время создания пользователя
-
-CHAT - отдельный чат. Имеет следующие свойства:
-
-1.  id - уникальный идентификатор чата
-2.  name - уникальное имя чата
-3.  users - список пользователей в чате, отношение многие-ко-многим
-4.  created\_at - время создания
-
-MESSAGE - сообщение в чате. Имеет следующие свойства:
-
-1.  id - уникальный идентификатор сообщения
-2.  chat - ссылка на идентификатор чата, в который было отправлено сообщение
-3.  author - ссылка на идентификатор отправителя сообщения, отношение многие-к-одному
-4.  text - текст отправленного сообщения
-5.  created\_at - время создания
-
-ОСНОВНЫЕ API МЕТОДЫ:
-
-1.  Добавить нового пользователя  
-    Запрос:
-
-```plaintext
-curl --header "Content-Type: application/json" 
---request POST 
---data '{"username": "user_1"}' 
-http://localhost:9000/users/add
+curl --location 'http://localhost:9000/auth/signup' \
+--header 'Content-Type: application/json' \
+--data '{
+    "username": "username",
+    "password": "password"
+}'
 ```
 
   
-        Ответ: id созданного пользователя или HTTP-код ошибки + описание ошибки.
-
-    2. Создать новый чат между пользователями  
-        Запрос:
+        Response: status code 200
+        
+2. auth/signin
 
 ```plaintext
-curl --header "Content-Type: application/json" 
+curl --location 'http://localhost:9000/auth/signin' \
+--header 'Content-Type: application/json' \
+--data '{
+    "username": "username",
+    "password": "password"
+}'
+```
+
+  
+        Response: jwt token
+```plaintext
+{
+    "access_token": "eyJhbGciOiJIUzI1NiJ9...."
+}
+```
+
+3. chats/add
+
+```plaintext
+curl --header "Content-Type: application/json"
+--header "Authorization: Bearer eyJhbGciOiJIUzI1NiJ9...." 
 --request POST 
 --data '{"name": "chat_1", "users": ["", ""]}' 
 http://localhost:9000/chats/add
 ```
 
   
-       Ответ: id созданного чата или HTTP-код ошибки или HTTP-код ошибки + описание ошибки.
+        Response: new chat id
+```plaintext
+{
+    "c4df0d7e-7431-48b6-9198-5c90800cebc6"
+}
+```
 
-       Количество пользователей в чате не ограничено.
-
-    3. Отправить сообщение в чат от лица пользователя  
-        Запрос:
+4. messages/add
 
 ```plaintext
-curl --header "Content-Type: application/json" 
+curl --header "Content-Type: application/json"
+--header "Authorization: Bearer eyJhbGciOiJIUzI1NiJ9...." 
 --request POST 
---data '{"chat": "", "author": "", "text": "hi"}' 
+--data '{"chat": "", "text": "hi"}' 
 http://localhost:9000/messages/add
 ```
 
   
-         Ответ: id созданного сообщения или HTTP-код ошибки + описание ошибки.
+        Response: status code 200
 
-     4. Получить список чатов конкретного пользователя  
-         Запрос:
+ 5. chats/get
 
 ```plaintext
-curl --header "Content-Type: application/json" 
+curl --header "Content-Type: application/json"
+--header "Authorization: Bearer eyJhbGciOiJIUzI1NiJ9...." 
 --request POST 
---data '{"user": ""}' 
 http://localhost:9000/chats/get
 ```
 
   
-        Ответ: cписок всех чатов со всеми полями, отсортированный по времени создания последнего сообщения в чате (от позднего к раннему). Или HTTP-код ошибки + описание ошибки.
+        Response: users chat list
+```plaintext
+[
+    {
+        "id": "c4df0d7e-7431-48b6-9198-5c90800cebc6",
+        "name": "chat_1",
+        "createdAt": "2025-08-08T10:39:03.460137Z"
+    },
+    {
+        "id": "e4c2ce0f-dc84-4536-ab82-1bb86cf9a4f2",
+        "name": "chat_1",
+        "createdAt": "2025-08-07T17:52:16.124332Z"
+    }
+]
+```
 
-    5. Получить список сообщений в конкретном чате  
-        Запрос:
+6. messages/get
 
 ```plaintext
-curl --header "Content-Type: application/json" 
+curl --header "Content-Type: application/json"
+--header "Authorization: Bearer eyJhbGciOiJIUzI1NiJ9...." 
 --request POST 
 --data '{"chat": ""}' 
 http://localhost:9000/messages/get
 ```
 
   
-Ответ: список всех сообщений чата со всеми полями, отсортированный по времени создания сообщения (от раннего к позднему). Или HTTP-код ошибки + описание ошибки.
+        Response:
+```plaintext
+[
+    {
+        "id": "393e5af0-e2d2-4bf9-8877-9b9aed16da5f",
+        "text": "hello",
+        "createdAt": "2025-08-07T18:02:15.161643Z",
+        "author": {
+            "id": "022f12a1-d20d-4220-b8cf-29f115e266d7",
+            "username": "username",
+            "createdAt": "2025-07-14T15:32:11.944699Z"
+        }
+    }
+]
+```
 
-    6. Получить кол-во сообщений в конкретном чате, с указанным текстом  
-        Запрос:
+7. messages/entry/count
 
 ```plaintext
-curl --header "Content-Type: application/json" 
+curl --header "Content-Type: application/json"
+--header "Authorization: Bearer eyJhbGciOiJIUzI1NiJ9...." 
 --request POST 
 --data '{"chat": "", "text": "hi"}' 
 http://localhost:9000/messages/entry/count
 ```
 
   
-Ответ: Название чата, поисковый текст, кол-во вхождений. Или HTTP-код ошибки + описание ошибки.
+        Response: count of found messages
+```
+5
+```
+
+8.  osm/search
+
+```plaintext
+curl --location 'http://localhost:9000/osm/search?query=london' \
+--header 'Authorization: Bearer eyJhbGciOiJIUzI1NiJ9....'
+```
+
+  
+        Response:
+```
+[
+    {
+        "placeId": "258690922",
+        "displayName": "London, Greater London, England, United Kingdom"
+    },
+    {
+        "placeId": "259350544",
+        "displayName": "City of London, Greater London, England, United Kingdom"
+    },
+    {
+        "placeId": "396384903",
+        "displayName": "London, Southwestern Ontario, Ontario, Canada"
+    }
+]
+```
+
+9.  users/setLocation
+
+```plaintext
+curl --location 'http://localhost:9000/users/setLocation' \
+--header 'Content-Type: application/json' \
+--header 'Authorization: Bearer eyJhbGciOiJIUzI1NiJ9....' \
+--data '{ "placeId": "258690922"}'
+```
+
+  
+        Response: status code 200
+
