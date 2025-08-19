@@ -1,7 +1,6 @@
 package com.example.postgres.demo.dto;
 
 import lombok.Data;
-import java.util.UUID;
 
 @Data
 public class SetLocationDTO {

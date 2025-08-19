@@ -1,5 +1,8 @@
 package com.example.postgres.demo.controllers;
 
+import com.example.postgres.demo.dto.MessageDTO;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -11,8 +14,12 @@ import com.example.postgres.demo.dto.MessagesEntryCount;
 import com.example.postgres.demo.dto.MessagesGet;
 import com.example.postgres.demo.services.MessageService;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("messages")
+@SecurityRequirement(name = "bearer-token")
+@Tag(name = "Message operations")
 public class MessageController {
     private MessageService messageService;
 
@@ -21,20 +28,19 @@ public class MessageController {
     }
 
     @PostMapping(value = "add")
-    public ResponseEntity addMessage(@RequestBody AddMessage dto) throws Exception {
+    public void addMessage(@RequestBody AddMessage dto) throws Exception {
         var user = ControllerUtils.getCurrentUser();
         messageService.createMessage(dto, user);
-        return ResponseEntity.ok().build();
     }
 
     @PostMapping(value = "get")
-    public ResponseEntity getMessage(@RequestBody MessagesGet dto) throws Exception {
+    public ResponseEntity<List<MessageDTO>> getMessage(@RequestBody MessagesGet dto) throws Exception {
         var user = ControllerUtils.getCurrentUser();
         return ResponseEntity.ok(messageService.getMessages(dto, user));
     }
 
     @PostMapping(value = "entry/count")
-    public ResponseEntity entryCount(@RequestBody MessagesEntryCount dto) throws Exception {
+    public ResponseEntity<Integer> entryCount(@RequestBody MessagesEntryCount dto) throws Exception {
         var user = ControllerUtils.getCurrentUser();
         return ResponseEntity.ok(messageService.getEntryCount(dto, user));
     }
